@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: bridge-mcp
+Version: 0.1.0
+Summary: Community Bridge emergency assistance funding MCP server (Bonterra take-home)
+Requires-Python: >=3.12
+Requires-Dist: mcp==2.4.0
+Requires-Dist: pydantic==2.14.4
+Provides-Extra: test
+Requires-Dist: pytest==9.2.0; extra == "test"

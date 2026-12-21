@@ -4,111 +4,107 @@ Bonterra engineering take-home. A headless **MCP server** that lets nonprofit st
 approve/reject and pay emergency-assistance requests against grant funds, without overspending,
 without duplicate financial effects, and without crossing nonprofit boundaries.
 
-> Status: **planning**. The specification ([docs/SPEC.md](docs/SPEC.md), v1.1) is written and committed
-> *before* any implementation, as the brief requires. Later changes are logged in
-> [docs/CHANGELOG-SPEC.md](docs/CHANGELOG-SPEC.md).
+The specification came first: [docs/SPEC.md](docs/SPEC.md) v1.0 was committed before any code, revised to
+v1.1 after review, with every change logged in [docs/CHANGELOG-SPEC.md](docs/CHANGELOG-SPEC.md).
 
 ## Deliverables map
 
 | Brief asks for | Where it lives |
 |---|---|
-| Initial specification + implementation plan | [docs/SPEC.md](docs/SPEC.md) (§1–§9) |
-| Significant spec revisions | [docs/CHANGELOG-SPEC.md](docs/CHANGELOG-SPEC.md) |
-| Working server, pinned deps, seed/reset | `src/bridge_mcp/`, `requirements.lock`, `python -m bridge_mcp.reset` |
-| Tests + exact commands | `tests/`, "Run" section below |
-| MCP client config / demo script | `examples/demo_client.py`, `examples/claude_desktop_config.json` |
-| Requirement → code → test mapping | [docs/TRACEABILITY.md](docs/TRACEABILITY.md) |
-| AI workflow evidence (3 examples) | [docs/AI-USAGE.md](docs/AI-USAGE.md) |
-| Time spent, limitations, deferred work | "Submission notes" section below |
+| Initial specification, implementation plan, revisions | [docs/SPEC.md](docs/SPEC.md) (§7 = plan), [docs/CHANGELOG-SPEC.md](docs/CHANGELOG-SPEC.md), git history |
+| Working server, pinned dependencies, seed/reset | `src/bridge_mcp/`, `pyproject.toml`, `requirements.lock`, `python -m bridge_mcp.reset` |
+| Tests and exact commands | `tests/`, "Run" below, actual output in [docs/test-results.txt](docs/test-results.txt) |
+| MCP client config and demo script | [examples/mcp_client_config.json](examples/mcp_client_config.json), [examples/demo_client.py](examples/demo_client.py), output in [docs/demo-output.txt](docs/demo-output.txt) |
+| Requirement → implementation → test mapping | [docs/TRACEABILITY.md](docs/TRACEABILITY.md) |
+| AI workflow evidence | [docs/AI-USAGE.md](docs/AI-USAGE.md) |
+| Time spent, limitations, deferred work | "Submission notes" below |
 
-## Tech choices (why)
+## Design in one minute
 
-| Choice | Reason |
-|---|---|
-| **Python 3.10+** with the official `mcp` SDK (FastMCP) | Official SDK, typed tools, stdio transport built in. |
-| **SQLite** (stdlib `sqlite3`) | Persistent local storage, zero setup, real transactions. |
-| **Integer cents** for all money | Exact arithmetic; no floats anywhere. Input is a decimal string like `"300.00"`, parsed with `Decimal` and rejected if it has more than 2 places. |
-| **`BEGIN IMMEDIATE` + conditional `UPDATE`** for approval | Approval and reservation happen in one write transaction; `UPDATE funds SET committed = committed + ? WHERE id = ? AND allocation - committed - paid >= ?` cannot overspend even under concurrency. |
-| **Pydantic** models | Validated inputs and declared output schemas for every tool. |
-| **pytest** | Unit, service and end-to-end (real MCP stdio client) tests. |
-| Logs to **stderr / file** only | stdout is reserved for the MCP protocol. |
+- **Stack:** Python 3.12, official MCP SDK `mcp==2.4.0` (`MCPServer`), SQLite (stdlib), pydantic, pytest. All free and open source.
+- **Layers:** `server.py` (MCP tools, thin) → `service.py` (business rules) → `db.py` (SQLite). `permissions.py` resolves identity and roles; `money.py` handles cents.
+- **Money:** integer cents everywhere. Amounts come in as decimal strings (`"300.00"`); JSON numbers are rejected so a float never enters.
+- **Atomic approval:** one `BEGIN IMMEDIATE` transaction takes the write lock, checks status, then runs a guarded
+  `UPDATE funds … WHERE allocation − committed − paid ≥ amount`. A table `CHECK` is the last line of defence.
+- **Identity:** `BRIDGE_STAFF_ID` set by the launcher, resolved on the server to role + nonprofit. Never a tool argument.
+  Every call is checked in the order identity → role → arguments → nonprofit → state.
+- **Errors:** `isError: true` with structured `{"error": {"code", "message", "details"}}`; codes in SPEC §4.
+- **Logs:** stderr (plus optional `BRIDGE_LOG_FILE`); stdout carries only MCP protocol.
 
-## Planned layout
+## Tools
 
-```
-bonterra-takehome/
-├─ README.md
-├─ docs/
-│  ├─ SPEC.md               # primary deliverable, written first
-│  ├─ CHANGELOG-SPEC.md     # spec revisions and why
-│  ├─ TRACEABILITY.md       # REQ-ID → code → tests
-│  └─ AI-USAGE.md           # 3 AI examples with evidence
-├─ src/bridge_mcp/
-│  ├─ server.py             # FastMCP tool definitions (thin)
-│  ├─ identity.py           # BRIDGE_STAFF_ID → staff, role, nonprofit
-│  ├─ permissions.py        # role → allowed actions
-│  ├─ service.py            # business rules, transactions
-│  ├─ db.py                 # schema, connection, migrations
-│  ├─ money.py              # parse/format cents
-│  ├─ models.py             # pydantic input/output schemas
-│  ├─ seed.py / reset.py    # synthetic data, reset command
-│  └─ errors.py             # typed error codes
-├─ tests/
-│  ├─ test_money.py
-│  ├─ test_transitions.py
-│  ├─ test_funding.py
-│  ├─ test_permissions.py
-│  ├─ test_concurrency.py
-│  └─ test_e2e_mcp.py       # spawns server over stdio
-├─ examples/
-│  ├─ demo_client.py
-│  └─ claude_desktop_config.json
-├─ pyproject.toml
-└─ requirements.lock
-```
+`whoami`, `list_participants`, `list_funds`, `get_fund_summary`, `get_request`, `list_requests` (all roles) ·
+`create_request` (case worker) · `approve_request`, `reject_request` (program manager) · `record_payment` (finance).
 
-## Run (target commands — filled in as they are verified)
+Seed identities: `stf-bridge-cw`, `stf-bridge-pm`, `stf-bridge-fin` (Community Bridge) and
+`stf-harbor-cw`, `stf-harbor-pm`, `stf-harbor-fin` (Harbor Aid). Funds and participants: SPEC §3.
+
+## Run (Windows PowerShell; tested on Windows 11, Python 3.12.3)
+
+The virtual environment lives at a short path because Windows' 260-character path limit can break pip inside deep folders.
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
+py -3.12 -m venv $env:USERPROFILE\.venvs\emergency_funding
+```
+
+```powershell
+& $env:USERPROFILE\.venvs\emergency_funding\Scripts\Activate.ps1
+```
+
+```powershell
 pip install -r requirements.lock
-pip install -e .
 ```
 
 ```powershell
-python -m bridge_mcp.reset          # create/reset DB with seed data (separate from startup)
+pip install -e . --no-deps
 ```
+
+Reset the database to seed data (separate from startup; safe to repeat). Default path `data/bridge.db`, override with `BRIDGE_DB_PATH`:
 
 ```powershell
-$env:BRIDGE_STAFF_ID="stf-bridge-cw"; python -m bridge_mcp.server   # stdio server as a case worker
+python -m bridge_mcp.reset
 ```
+
+Run all tests (95):
 
 ```powershell
-pytest -v
+python -m pytest
 ```
+
+Run the demo (discover tools → create → approve → pay → final summary, each step as the right fixture identity):
 
 ```powershell
-python examples/demo_client.py      # discover → create → approve → pay → summary
+python examples/demo_client.py
 ```
 
-## Time-boxed plan (3 hours total)
+Start the server yourself over stdio as one identity (normally your MCP client does this using
+[examples/mcp_client_config.json](examples/mcp_client_config.json); replace the paths in it):
 
-| # | Block | Time | Done when | Gate |
-|---|---|---|---|---|
-| 1 | Specification (SPEC.md) | 0:00–0:50 | All 9 sections written, REQ-IDs assigned | **Commit spec before any code** |
-| 2 | Skeleton: db, money, identity, seed/reset | 0:50–1:15 | `reset` builds DB; money tests pass | `pytest tests/test_money.py` green |
-| 3 | Service layer: create/approve/reject/pay/summary | 1:15–1:50 | Transition + funding tests pass | Unit tests green |
-| 4 | Permissions + tenant isolation | 1:50–2:05 | Role/cross-nonprofit tests pass | Tests green |
-| 5 | MCP tools + schemas + concurrency test | 2:05–2:30 | Tools discoverable, concurrent approvals never overspend | Concurrency test green |
-| 6 | E2E MCP test + demo client | 2:30–2:45 | Demo runs end to end over stdio | E2E test green |
-| 7 | Docs: traceability, AI usage, limitations, time | 2:45–3:00 | All docs filled, real test output pasted | Fresh-clone run-through |
+```powershell
+$env:BRIDGE_STAFF_ID="stf-bridge-cw"; python -m bridge_mcp.server
+```
 
-Hard stop at 3:00. Anything unfinished goes in "Known limitations / next priorities".
+On macOS/Linux use `python3 -m venv ~/.venvs/emergency_funding` and `source ~/.venvs/emergency_funding/bin/activate`;
+the other commands are the same. (Not tested there; `requirements.lock` includes the Windows-only `pywin32`, so on
+other systems install with `pip install -e ".[test]"` instead.)
 
-## Submission notes (fill in at the end)
+## Submission notes
 
-- **Actual time spent:** _TBD_
-- **Test results (actual output):** _TBD — paste `pytest -v` summary, including any failing or unrun checks_
-- **Known limitations:** _TBD_
-- **Next priorities:** _TBD_
+- **Actual time spent:** _fill in your real total active time, including the spec, AI interaction, coding and tests._
+- **Test results:** 95 passed, 0 failed, 0 skipped, on Windows 11 / Python 3.12.3 ([docs/test-results.txt](docs/test-results.txt)).
+  The demo ran successfully ([docs/demo-output.txt](docs/demo-output.txt)). Not run: macOS/Linux, and a real
+  AI client such as Claude Desktop (the protocol is exercised by the SDK's stdio client instead).
+
+### Known limitations
+- One identity per server process (by design for stdio); switching roles means another configured server entry.
+- SQLite serialises all writes, which is correct and simple but limits write throughput; fine for this scale.
+- Retried approve/pay returns `INVALID_TRANSITION` with `current_status` rather than a replayed success (SPEC Q4).
+- No pagination cursor on `list_requests` (limit only, max 100).
+- Audit history stores actions but is not exposed for search beyond `get_request`.
+- `requirements.lock` was generated on Windows.
+
+### Next priorities
+1. Confirm open questions SPEC §9 with the business (especially Q2 separation of duties and Q4 retry semantics).
+2. HTTP transport with OAuth resource-server token validation (SPEC §8), reusing the same `authorize` and tenant filters.
+3. Cursor pagination and date filters on `list_requests`.
+4. Postgres with row-level locking if write volume grows.

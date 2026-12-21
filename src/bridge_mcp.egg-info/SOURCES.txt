@@ -1,0 +1,17 @@
+README.md
+pyproject.toml
+src/bridge_mcp/__init__.py
+src/bridge_mcp/db.py
+src/bridge_mcp/errors.py
+src/bridge_mcp/models.py
+src/bridge_mcp/money.py
+src/bridge_mcp/permissions.py
+src/bridge_mcp/reset.py
+src/bridge_mcp/seed.py
+src/bridge_mcp/server.py
+src/bridge_mcp/service.py
+src/bridge_mcp.egg-info/PKG-INFO
+src/bridge_mcp.egg-info/SOURCES.txt
+src/bridge_mcp.egg-info/dependency_links.txt
+src/bridge_mcp.egg-info/requires.txt
+src/bridge_mcp.egg-info/top_level.txt

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "bridge-case-worker": {
+      "command": "C:\\Users\\YOU\\.venvs\\emergency_funding\\Scripts\\python.exe",
+      "args": ["-m", "bridge_mcp.server"],
+      "env": { "BRIDGE_STAFF_ID": "stf-bridge-cw", "BRIDGE_DB_PATH": "C:\\path\\to\\emergency_funding\\data\\bridge.db" }
+    },
+    "bridge-program-manager": {
+      "command": "C:\\Users\\YOU\\.venvs\\emergency_funding\\Scripts\\python.exe",
+      "args": ["-m", "bridge_mcp.server"],
+      "env": { "BRIDGE_STAFF_ID": "stf-bridge-pm", "BRIDGE_DB_PATH": "C:\\path\\to\\emergency_funding\\data\\bridge.db" }
+    },
+    "bridge-finance": {
+      "command": "C:\\Users\\YOU\\.venvs\\emergency_funding\\Scripts\\python.exe",
+      "args": ["-m", "bridge_mcp.server"],
+      "env": { "BRIDGE_STAFF_ID": "stf-bridge-fin", "BRIDGE_DB_PATH": "C:\\path\\to\\emergency_funding\\data\\bridge.db" }
+    }
+  }
+}

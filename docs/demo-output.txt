@@ -1,0 +1,144 @@
+== 1. Discovered tools
+  - whoami: Return the configured staff member: id, name, role and nonprofit. All roles.
+  - list_participants: List participants in your nonprofit, optionally filtered by part of their name. All roles.
+  - list_funds: List your nonprofit's funds with allocation, committed, paid and available amounts. All roles.
+  - get_fund_summary: Funding summary for one fund: available = allocation - committed - paid. All roles.
+  - create_request: Submit a pending assistance request. Case workers only. Reserves no money.
+  - get_request: Get one request with its status history. All roles.
+  - list_requests: List requests, newest first. Filter by status (pending, approved, rejected, paid), fund or participant.
+  - approve_request: Approve a pending request and reserve its full amount from the fund. Program managers only.
+  - reject_request: Reject a pending request. Program managers only. Funding is unchanged.
+  - record_payment: Record the simulated full payment of an approved request. Finance staff only.
+
+== 2. whoami (case worker)
+{
+  "staff_id": "stf-bridge-cw",
+  "display_name": "Casey Worker",
+  "role": "case_worker",
+  "nonprofit_id": "np-bridge"
+}
+
+== 3. Fund before
+{
+  "fund_id": "fund-bridge-rent",
+  "name": "Rent Relief Grant",
+  "currency": "USD",
+  "allocation_cents": 1000000,
+  "committed_cents": 0,
+  "paid_cents": 0,
+  "available_cents": 1000000,
+  "allocation": "10000.00",
+  "committed": "0.00",
+  "paid": "0.00",
+  "available": "10000.00"
+}
+
+== 4. Case worker creates a $300.00 request
+{
+  "request": {
+    "id": "req-1588df2c-f973-4f37-a9ca-3887ffa46967",
+    "participant_id": "par-bridge-001",
+    "fund_id": "fund-bridge-rent",
+    "purpose": "Past-due rent for December",
+    "amount_cents": 30000,
+    "amount": "300.00",
+    "currency": "USD",
+    "status": "pending",
+    "created_by": "stf-bridge-cw",
+    "created_at": "2026-12-21T16:42:06.778977+00:00",
+    "decided_by": null,
+    "decided_at": null,
+    "decision_note": null,
+    "paid_by": null,
+    "paid_at": null,
+    "payment_note": null
+  },
+  "replayed": false
+}
+
+== 5. Program manager approves (reserves funds)
+{
+  "request": {
+    "id": "req-1588df2c-f973-4f37-a9ca-3887ffa46967",
+    "participant_id": "par-bridge-001",
+    "fund_id": "fund-bridge-rent",
+    "purpose": "Past-due rent for December",
+    "amount_cents": 30000,
+    "amount": "300.00",
+    "currency": "USD",
+    "status": "approved",
+    "created_by": "stf-bridge-cw",
+    "created_at": "2026-12-21T16:42:06.778977+00:00",
+    "decided_by": "stf-bridge-pm",
+    "decided_at": "2026-12-21T16:42:08.372977+00:00",
+    "decision_note": "Verified lease and arrears notice",
+    "paid_by": null,
+    "paid_at": null,
+    "payment_note": null
+  },
+  "fund": {
+    "fund_id": "fund-bridge-rent",
+    "name": "Rent Relief Grant",
+    "currency": "USD",
+    "allocation_cents": 1000000,
+    "committed_cents": 30000,
+    "paid_cents": 0,
+    "available_cents": 970000,
+    "allocation": "10000.00",
+    "committed": "300.00",
+    "paid": "0.00",
+    "available": "9700.00"
+  }
+}
+
+== 6. Finance records the simulated payment
+{
+  "request": {
+    "id": "req-1588df2c-f973-4f37-a9ca-3887ffa46967",
+    "participant_id": "par-bridge-001",
+    "fund_id": "fund-bridge-rent",
+    "purpose": "Past-due rent for December",
+    "amount_cents": 30000,
+    "amount": "300.00",
+    "currency": "USD",
+    "status": "paid",
+    "created_by": "stf-bridge-cw",
+    "created_at": "2026-12-21T16:42:06.778977+00:00",
+    "decided_by": "stf-bridge-pm",
+    "decided_at": "2026-12-21T16:42:08.372977+00:00",
+    "decision_note": "Verified lease and arrears notice",
+    "paid_by": "stf-bridge-fin",
+    "paid_at": "2026-12-21T16:42:10.027449+00:00",
+    "payment_note": "Simulated check #1001"
+  },
+  "fund": {
+    "fund_id": "fund-bridge-rent",
+    "name": "Rent Relief Grant",
+    "currency": "USD",
+    "allocation_cents": 1000000,
+    "committed_cents": 0,
+    "paid_cents": 30000,
+    "available_cents": 970000,
+    "allocation": "10000.00",
+    "committed": "0.00",
+    "paid": "300.00",
+    "available": "9700.00"
+  }
+}
+
+== 7. Payment retry is refused: INVALID_TRANSITION
+
+== 8. Final funding summary
+{
+  "fund_id": "fund-bridge-rent",
+  "name": "Rent Relief Grant",
+  "currency": "USD",
+  "allocation_cents": 1000000,
+  "committed_cents": 0,
+  "paid_cents": 30000,
+  "available_cents": 970000,
+  "allocation": "10000.00",
+  "committed": "0.00",
+  "paid": "300.00",
+  "available": "9700.00"
+}

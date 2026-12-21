@@ -15,6 +15,7 @@ v1.1 after review, with every change logged in [docs/CHANGELOG-SPEC.md](docs/CHA
 | Working server, pinned dependencies, seed/reset | `src/bridge_mcp/`, `pyproject.toml`, `requirements.lock`, `python -m bridge_mcp.reset` |
 | Tests and exact commands | `tests/`, "Run" below, actual output in [docs/test-results.txt](docs/test-results.txt) |
 | MCP client config and demo script | [examples/mcp_client_config.json](examples/mcp_client_config.json), [examples/demo_client.py](examples/demo_client.py), output in [docs/demo-output.txt](docs/demo-output.txt) |
+| Manual verification checklist | "How to verify" below |
 | Requirement → implementation → test mapping | [docs/TRACEABILITY.md](docs/TRACEABILITY.md) |
 | AI workflow evidence | [docs/AI-USAGE.md](docs/AI-USAGE.md) |
 | Time spent, limitations, deferred work | "Submission notes" below |
@@ -114,6 +115,35 @@ Then open http://127.0.0.1:8765, pick a demo profile, and create → approve →
   finance pays), live fund balances, a timeline per request, and a fresh idempotency key per form so a double-click
   can't create a duplicate.
 - **Tests:** `tests/test_webui.py` (sign-in, forged cookie, full flow, roles, body can't change identity, cross-nonprofit).
+
+## How to verify (about 5 minutes)
+
+Run these in order after setup. Expected results are what was observed on Windows 11 / Python 3.12.3.
+Step 1 resets the data, so the numbers below match exactly.
+
+**Command line (the MCP deliverable)**
+
+| # | Do this | Expected result | Checks |
+|---|---|---|---|
+| 1 | `python -m bridge_mcp.reset` | `Database reset with seed data: …\data\bridge.db` | REQ-13 |
+| 2 | `python -m pytest` | `100 passed` | all |
+| 3 | `python examples/demo_client.py` | 10 tools listed; ends with `Payment retry is refused: INVALID_TRANSITION` and final summary `"paid": "300.00"`, `"committed": "0.00"`, `"available": "9700.00"` | REQ-01–05, 07, 17 |
+| 4 | `python examples/check_identity.py` | `BRIDGE_STAFF_ID=None -> UNAUTHENTICATED` and `BRIDGE_STAFF_ID='stf-nobody' -> UNAUTHENTICATED` (a server log line on stderr above them is expected) | REQ-08 |
+
+**Dashboard (optional extra)**: start it with `python -m bridge_mcp.webui`, open http://127.0.0.1:8765.
+These steps use the **Utility Assistance Grant ($500.00)**, which the demo in step 3 does not touch.
+
+| # | Do this | Expected result | Checks |
+|---|---|---|---|
+| 5 | Sign in as **Casey Worker**; create two requests of **$300** on Utility Assistance Grant | Both show **pending**; Utility still **$500.00 available**, $0.00 reserved | REQ-01 |
+| 6 | **Switch** → **Morgan Manager**; approve one | Toast "Approved · $300.00 reserved"; Utility **$200.00 available**, **$300.00 reserved** | REQ-03 |
+| 7 | Approve the other one | Error toast "Not enough left in this fund. Available $200.00, requested $300.00"; it stays **pending**; balances unchanged | REQ-06, 12 |
+| 8 | **Switch** → **Finley Finance**; *Mark as paid* on the approved one | Toast "Payment recorded"; Utility **$300.00 paid**, **$0.00 reserved**, still **$200.00 available** | REQ-04 |
+| 9 | Open that request (tap the card) | Timeline: Created by Casey → Approved by Morgan → Paid by Finley | REQ-05 |
+| 10 | **Switch** → **Parker Programs** (Harbor Aid) | Only "General Emergency Fund"; **no** Community Bridge requests | REQ-10 |
+| 11 | As any role, look for actions you shouldn't have | Case worker has no Approve/Pay buttons; finance has no Approve; manager has no Pay (the server also refuses them: `test_permissions.py`, `test_webui.py`) | REQ-09 |
+
+If a result differs, run `python -m pytest -x -q` and look the failing test up in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 
 ## Submission notes
 

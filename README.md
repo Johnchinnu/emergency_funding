@@ -1,6 +1,6 @@
 # Community Bridge — Emergency Assistance Funding (MCP Server)
 
-Bonterra engineering take-home. A headless **MCP server** that lets nonprofit staff submit,
+A headless **MCP server** that lets nonprofit staff submit,
 approve/reject and pay emergency-assistance requests against grant funds, without overspending,
 without duplicate financial effects, and without crossing nonprofit boundaries.
 

@@ -4,6 +4,10 @@ Bonterra engineering take-home. A headless **MCP server** that lets nonprofit st
 approve/reject and pay emergency-assistance requests against grant funds, without overspending,
 without duplicate financial effects, and without crossing nonprofit boundaries.
 
+**Live demo of the optional dashboard:** https://johnchinnu.github.io/emergency_funding/
+(no install; the real Python service runs in your browser with synthetic data, so each visitor has a private copy
+that resets on reload. First load downloads Python, about 10–20 seconds.)
+
 The specification came first: [docs/SPEC.md](docs/SPEC.md) v1.0 was committed before any code, revised to
 v1.1 after review, with every change logged in [docs/CHANGELOG-SPEC.md](docs/CHANGELOG-SPEC.md).
 
@@ -66,7 +70,7 @@ Reset the database to seed data (separate from startup; safe to repeat). Default
 python -m bridge_mcp.reset
 ```
 
-Run all tests (100):
+Run all tests (101):
 
 ```powershell
 python -m pytest
@@ -116,6 +120,22 @@ Then open http://127.0.0.1:8765, pick a demo profile, and create → approve →
   can't create a duplicate.
 - **Tests:** `tests/test_webui.py` (sign-in, forged cookie, full flow, roles, body can't change identity, cross-nonprofit).
 
+### Hosted demo (GitHub Pages)
+
+https://johnchinnu.github.io/emergency_funding/ — published by [.github/workflows/pages.yml](.github/workflows/pages.yml),
+which runs the full test suite first and deploys only if it passes.
+
+GitHub Pages serves static files only, so the hosted page loads [Pyodide](https://pyodide.org) (Python compiled to
+WebAssembly) and runs the **same** `Service`, `db` and `webui/router.py` code in the visitor's browser against an
+in-memory SQLite database seeded on load. Consequences, stated plainly:
+
+- Each visitor gets a **private, temporary** copy of the synthetic data; nothing is shared or stored; reload resets it.
+- Because everything runs client-side, the role checks protect the demo's logic but are **not a security boundary**
+  (a visitor controls their own browser). That is acceptable only because the data is synthetic and private to them.
+  Real deployments use the server-side model in SPEC §8.
+- [tools/build_site.py](tools/build_site.py) ships only the business modules (no MCP or HTTP server code).
+  Build it locally with `python tools/build_site.py` and serve `_site/` with `python -m http.server --directory _site`.
+
 ## How to verify (about 5 minutes)
 
 Run these in order after setup. Expected results are what was observed on Windows 11 / Python 3.12.3.
@@ -126,7 +146,7 @@ Step 1 resets the data, so the numbers below match exactly.
 | # | Do this | Expected result | Checks |
 |---|---|---|---|
 | 1 | `python -m bridge_mcp.reset` | `Database reset with seed data: …\data\bridge.db` | REQ-13 |
-| 2 | `python -m pytest` | `100 passed` | all |
+| 2 | `python -m pytest` | `101 passed` | all |
 | 3 | `python examples/demo_client.py` | 10 tools listed; ends with `Payment retry is refused: INVALID_TRANSITION` and final summary `"paid": "300.00"`, `"committed": "0.00"`, `"available": "9700.00"` | REQ-01–05, 07, 17 |
 | 4 | `python examples/check_identity.py` | `BRIDGE_STAFF_ID=None -> UNAUTHENTICATED` and `BRIDGE_STAFF_ID='stf-nobody' -> UNAUTHENTICATED` (a server log line on stderr above them is expected) | REQ-08 |
 
@@ -201,7 +221,7 @@ If a result differs, run `python -m pytest -x -q` and look the failing test up i
 ## Submission notes
 
 - **Actual time spent:** _fill in your real total active time, including the spec, AI interaction, coding and tests._
-- **Test results:** 100 passed, 0 failed, 0 skipped, on Windows 11 / Python 3.12.3 ([docs/test-results.txt](docs/test-results.txt)).
+- **Test results:** 101 passed, 0 failed, 0 skipped, on Windows 11 / Python 3.12.3 ([docs/test-results.txt](docs/test-results.txt)).
   The demo ran successfully ([docs/demo-output.txt](docs/demo-output.txt)). Not run: macOS/Linux, and a real
   AI client such as Claude Desktop (the protocol is exercised by the SDK's stdio client instead).
 

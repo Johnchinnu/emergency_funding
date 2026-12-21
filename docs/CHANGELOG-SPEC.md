@@ -12,3 +12,4 @@
 | 1.1 | 2026-12-21 | §7 | Task table with dependencies and gates | Brief asks for dependencies explicitly |
 | 1.1 | 2026-12-21 | §9 | Added Q8 (multiple open requests per participant) | Gap found in review |
 | 1.1 | 2026-12-21 | (outside spec) | Added an optional local web dashboard (`bridge_mcp.webui`) over the same Service layer | Requested for a customer-facing demo. The brief lists frontend as out of scope and unscored; the MCP server remains the deliverable and the dashboard adds no business rules |
+| 1.1 | 2026-12-21 | (outside spec) | Hosted the optional dashboard on GitHub Pages; the Python Service runs in-browser via Pyodide | Requested public demo link. Brief lists remote hosting as out of scope; the MCP server is unchanged and still runs locally over stdio |

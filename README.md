@@ -65,7 +65,7 @@ Reset the database to seed data (separate from startup; safe to repeat). Default
 python -m bridge_mcp.reset
 ```
 
-Run all tests (95):
+Run all tests (100):
 
 ```powershell
 python -m pytest
@@ -88,10 +88,37 @@ On macOS/Linux use `python3 -m venv ~/.venvs/emergency_funding` and `source ~/.v
 the other commands are the same. (Not tested there; `requirements.lock` includes the Windows-only `pywin32`, so on
 other systems install with `pip install -e ".[test]"` instead.)
 
+## Optional: web dashboard
+
+> **Outside the brief's scope.** The brief lists frontend work as out of scope and not scored; the MCP server
+> above is the deliverable. This dashboard was added afterwards as a customer-facing demo. It adds **no business
+> rules**: it calls the same `Service` methods, so roles, nonprofit isolation, validation, idempotency and atomic
+> approvals behave exactly as over MCP. Standard library only (no new dependencies).
+
+```powershell
+python -m bridge_mcp.webui
+```
+
+Then open http://127.0.0.1:8765, pick a demo profile, and create → approve → pay a request.
+
+| Desktop (program manager) | Mobile (finance) | Request timeline |
+|---|---|---|
+| ![Dashboard](docs/screenshots/dashboard-desktop.jpg) | ![Mobile](docs/screenshots/dashboard-mobile.jpg) | ![Timeline](docs/screenshots/request-timeline-mobile.jpg) |
+
+- **Identity:** a demo sign-in chooses one of the seeded fixture identities, stored in an `HttpOnly`,
+  `SameSite=Strict` cookie and resolved to role + nonprofit **on the server for every request**, the same way
+  `BRIDGE_STAFF_ID` works for MCP. Request bodies can't carry identity (unknown fields are rejected).
+  This is a local demo, not production authentication (see SPEC §8 for that).
+- **Safety:** binds to `127.0.0.1` only; JSON-only POSTs; Content-Security-Policy; all user text is escaped in the page.
+- **UX:** mobile-first cards and bottom sheets, role-aware actions (case worker submits, manager approves/rejects,
+  finance pays), live fund balances, a timeline per request, and a fresh idempotency key per form so a double-click
+  can't create a duplicate.
+- **Tests:** `tests/test_webui.py` (sign-in, forged cookie, full flow, roles, body can't change identity, cross-nonprofit).
+
 ## Submission notes
 
 - **Actual time spent:** _fill in your real total active time, including the spec, AI interaction, coding and tests._
-- **Test results:** 95 passed, 0 failed, 0 skipped, on Windows 11 / Python 3.12.3 ([docs/test-results.txt](docs/test-results.txt)).
+- **Test results:** 100 passed, 0 failed, 0 skipped, on Windows 11 / Python 3.12.3 ([docs/test-results.txt](docs/test-results.txt)).
   The demo ran successfully ([docs/demo-output.txt](docs/demo-output.txt)). Not run: macOS/Linux, and a real
   AI client such as Claude Desktop (the protocol is exercised by the SDK's stdio client instead).
 

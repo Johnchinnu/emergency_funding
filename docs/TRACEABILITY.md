@@ -1,7 +1,7 @@
 # Requirement → implementation → tests
 
 Code paths are under `src/bridge_mcp/`; tests under `tests/`. AC = acceptance criterion in [SPEC.md §6](SPEC.md).
-Actual results: [test-results.txt](test-results.txt) (95 passed, 0 failed, 0 skipped).
+Actual results: [test-results.txt](test-results.txt) (100 passed, 0 failed, 0 skipped).
 
 | REQ | What | Implementation | Tests (AC) |
 |---|---|---|---|

@@ -11,3 +11,4 @@
 | 1.1 | 2026-12-21 | §6 | Added REQ column; AC-17 (no edit tools), AC-18 (reset repeatable); sharper AC-06, AC-12, AC-13 | Brief asks to connect requirement IDs to tests; v1.0 ACs had no REQ link |
 | 1.1 | 2026-12-21 | §7 | Task table with dependencies and gates | Brief asks for dependencies explicitly |
 | 1.1 | 2026-12-21 | §9 | Added Q8 (multiple open requests per participant) | Gap found in review |
+| 1.1 | 2026-12-21 | (outside spec) | Added an optional local web dashboard (`bridge_mcp.webui`) over the same Service layer | Requested for a customer-facing demo. The brief lists frontend as out of scope and unscored; the MCP server remains the deliverable and the dashboard adds no business rules |

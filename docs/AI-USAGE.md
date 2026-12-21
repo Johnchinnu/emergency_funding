@@ -27,7 +27,7 @@ I reviewed every change and ran every check myself; claims below are backed by t
 - **Result:** The AI proposed a mutation check: temporarily replace `BEGIN IMMEDIATE` with `BEGIN`, re-run the
   concurrency tests, then restore.
 - **Evidence:** with the mutation, `test_competing_approvals_threads` failed with
-  `sqlite3.OperationalError: database is locked`; restored, all 95 tests pass ([test-results.txt](test-results.txt)).
+  `sqlite3.OperationalError: database is locked`; restored, all tests pass ([test-results.txt](test-results.txt)).
 - **Also debugged:** the first virtual environment failed with `No module named 'pip._internal.utils'`. Cause: the
   project folder's long path exceeded Windows' 260-character limit inside the venv. Fix: venv at a short path
   (`%USERPROFILE%\.venvs\emergency_funding`), documented in the README.

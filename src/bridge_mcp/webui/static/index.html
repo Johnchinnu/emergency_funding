@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BridgeFund · Emergency Assistance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5FA; --card:#FFFFFF; --ink:#0E1424; --ink-2:#3A4155; --muted:#7A8197; --line:#E7EAF2;
+  --navy:#0B1F3A; --teal:#0E6E6E; --mint:#19C39C; --mint-soft:#E3F8F1;
+  --amber:#F5A524; --amber-soft:#FFF4DE; --blue:#3D6BFF; --blue-soft:#E8EEFF;
+  --green:#12B76A; --green-soft:#E1F7EC; --coral:#F0524A; --coral-soft:#FDECEB;
+  --radius:22px; --radius-sm:14px;
+  --shadow:0 1px 2px rgba(14,20,36,.04),0 8px 24px rgba(14,20,36,.06);
+  --shadow-lg:0 24px 60px rgba(11,31,58,.25);
+  --hero:linear-gradient(135deg,#0B1F3A 0%,#0F3B57 45%,#0E6E6E 80%,#17A589 110%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.45}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* ---------- sign-in ---------- */
+#signin{min-height:100%;background:var(--hero);display:flex;align-items:center;justify-content:center;padding:28px 16px;position:relative;overflow:hidden}
+#signin::before,#signin::after{content:"";position:absolute;border-radius:50%;filter:blur(10px);opacity:.35}
+#signin::before{width:420px;height:420px;background:radial-gradient(circle,#19C39C 0,transparent 65%);top:-140px;right:-120px}
+#signin::after{width:360px;height:360px;background:radial-gradient(circle,#3D6BFF 0,transparent 65%);bottom:-160px;left:-120px}
+.signin-card{position:relative;z-index:1;width:100%;max-width:440px;background:rgba(255,255,255,.98);border-radius:28px;padding:28px 22px 18px;box-shadow:var(--shadow-lg)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:var(--hero);display:grid;place-items:center;flex:none}
+.signin-card h1{font-size:26px;line-height:1.15;letter-spacing:-.03em;margin:22px 0 6px}
+.signin-card .lead{color:var(--muted);margin-bottom:20px}
+.np-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 4px 8px}
+.profile{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1px solid var(--line);margin-bottom:8px;text-align:left;transition:.15s}
+.profile:hover{border-color:var(--mint);background:var(--mint-soft);transform:translateY(-1px)}
+.profile .who{flex:1;min-width:0}
+.profile .who b{display:block;font-weight:700}
+.chev{color:var(--muted);font-size:20px}
+.fine{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
+
+/* ---------- avatars & pills ---------- */
+.avatar{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;color:#fff}
+.role{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.role.case_worker{background:var(--blue-soft);color:var(--blue)}
+.role.program_manager{background:var(--amber-soft);color:#B7791F}
+.role.finance{background:var(--green-soft);color:#0B8A52}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.pending{background:var(--amber-soft);color:#B7791F}
+.badge.approved{background:var(--blue-soft);color:var(--blue)}
+.badge.paid{background:var(--green-soft);color:#0B8A52}
+.badge.rejected{background:var(--coral-soft);color:var(--coral)}
+
+/* ---------- app shell ---------- */
+#app{min-height:100%}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(243,245,250,.85);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid rgba(231,234,242,.7)}
+.topbar-in{max-width:1120px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.topbar .np{font-size:12px;color:var(--muted);font-weight:600}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--card);padding:6px 6px 6px 6px;border-radius:999px;box-shadow:var(--shadow)}
+.me .avatar{width:34px;height:34px;border-radius:50%;font-size:12px}
+.me .meta{line-height:1.15;padding-right:4px}
+.me .meta b{font-size:13px;display:block}
+.me .meta small{font-size:11px;color:var(--muted)}
+.btn-ghost{padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;background:var(--bg);color:var(--ink-2)}
+.btn-ghost:hover{background:var(--line)}
+main{max-width:1120px;margin:0 auto;padding:20px 18px 120px}
+.greet{font-size:14px;color:var(--muted);font-weight:600}
+.greet h2{font-size:24px;color:var(--ink);letter-spacing:-.03em;margin-top:2px}
+
+/* ---------- hero ---------- */
+.hero-row{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}
+.hero{background:var(--hero);color:#fff;border-radius:28px;padding:24px;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+.hero::after{content:"";position:absolute;width:300px;height:300px;right:-90px;top:-110px;border-radius:50%;background:radial-gradient(circle,rgba(25,195,156,.55) 0,transparent 65%)}
+.hero .label{font-size:13px;opacity:.8;font-weight:600;position:relative;z-index:1}
+.hero .big{font-size:44px;font-weight:800;letter-spacing:-.04em;margin:4px 0 2px;position:relative;z-index:1}
+.hero .big .cents{font-size:24px;opacity:.75}
+.hero .sub{font-size:13px;opacity:.75;position:relative;z-index:1}
+.bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.18);margin:20px 0 12px;position:relative;z-index:1}
+.bar span{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;position:relative;z-index:1}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.legend b{display:block;font-size:15px;margin-top:2px}
+.quick{background:var(--card);border-radius:28px;padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.quick h3{font-size:17px;letter-spacing:-.02em}
+.quick p{color:var(--muted);font-size:13px}
+.quick .stat{font-size:34px;font-weight:800;letter-spacing:-.04em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:16px;font-weight:700;transition:.15s;font-size:15px}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#1f2740;transform:translateY(-1px)}
+.btn-mint{background:var(--mint);color:#06281F}
+.btn-mint:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.btn-soft{background:var(--bg);color:var(--ink-2)}
+.btn-danger{background:var(--coral-soft);color:var(--coral)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-sm{padding:9px 14px;border-radius:12px;font-size:13px}
+
+/* ---------- funds ---------- */
+.section-h{display:flex;align-items:center;justify-content:space-between;margin:28px 2px 12px}
+.section-h h3{font-size:18px;letter-spacing:-.02em}
+.section-h span{color:var(--muted);font-size:13px;font-weight:600}
+.funds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.fund{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.fund .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.fund .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px}
+.fund .name{font-weight:700;font-size:14px}
+.fund .of{font-size:12px;color:var(--muted)}
+.fund .avail{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.fund .avail small{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:4px}
+.minibar{height:7px;border-radius:999px;background:var(--bg);overflow:hidden;display:flex;margin:12px 0 8px}
+.minibar span{height:100%}
+.fund .split{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.fund .split b{color:var(--ink-2)}
+
+/* ---------- requests ---------- */
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.pill{padding:9px 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:13px;color:var(--ink-2);box-shadow:var(--shadow);white-space:nowrap}
+.pill .n{margin-left:6px;font-size:11px;background:var(--bg);padding:2px 7px;border-radius:999px;color:var(--muted)}
+.pill.on{background:var(--ink);color:#fff}
+.pill.on .n{background:rgba(255,255,255,.18);color:#fff}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.req{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;cursor:pointer;transition:.15s;text-align:left;width:100%}
+.req:hover{transform:translateY(-1px);box-shadow:0 1px 2px rgba(14,20,36,.04),0 14px 30px rgba(14,20,36,.09)}
+.req .mid{min-width:0}
+.req .mid b{display:block;font-weight:700}
+.req .purpose{color:var(--ink-2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.req .meta{color:var(--muted);font-size:12px;margin-top:2px}
+.req .right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.req .amt{font-weight:800;font-size:17px;letter-spacing:-.02em}
+.req .actions{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;border-top:1px dashed var(--line);padding-top:12px;margin-top:-2px}
+.empty{background:var(--card);border-radius:var(--radius);padding:36px 20px;text-align:center;color:var(--muted);box-shadow:var(--shadow)}
+.empty .e-ico{font-size:30px;margin-bottom:8px}
+
+/* ---------- floating action ---------- */
+.fab{position:fixed;right:20px;bottom:24px;z-index:30;box-shadow:0 14px 30px rgba(25,195,156,.45);border-radius:18px}
+
+/* ---------- sheet ---------- */
+.overlay{position:fixed;inset:0;background:rgba(11,20,40,.45);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .18s ease}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:10px 22px 26px;max-height:92vh;overflow:auto;animation:up .24s cubic-bezier(.2,.8,.2,1)}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 14px}
+.sheet h3{font-size:20px;letter-spacing:-.02em}
+.sheet .sub{color:var(--muted);font-size:13px;margin:4px 0 18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px;letter-spacing:.02em}
+.field select,.field input,.field textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;outline:none;transition:.15s}
+.field select:focus,.field input:focus,.field textarea:focus{border-color:var(--mint);box-shadow:0 0 0 4px var(--mint-soft)}
+.field textarea{resize:vertical;min-height:84px}
+.amount-in{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:18px;padding:6px 16px;transition:.15s}
+.amount-in:focus-within{border-color:var(--mint);box-shadow:0 0 0 4px var(--mint-soft)}
+.amount-in span{font-size:30px;font-weight:800;color:var(--muted)}
+.amount-in input{border:0!important;box-shadow:none!important;font-size:34px;font-weight:800;letter-spacing:-.03em;padding:6px 8px!important}
+.chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{padding:7px 12px;border-radius:999px;background:var(--bg);font-weight:700;font-size:13px}
+.chip:hover{background:var(--mint-soft);color:#0B7A60}
+.hint{display:flex;gap:10px;background:var(--bg);border-radius:14px;padding:12px;font-size:13px;color:var(--ink-2);margin-bottom:16px}
+.sheet .row{display:flex;gap:10px;margin-top:6px}
+.sheet .row .btn{flex:1}
+.detail-amt{font-size:38px;font-weight:800;letter-spacing:-.04em;margin:4px 0 8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13px;margin:16px 0;background:var(--bg);border-radius:16px;padding:14px}
+.kv dt{color:var(--muted)}
+.kv dd{font-weight:600;text-align:right;word-break:break-word}
+.timeline{list-style:none;margin-top:8px}
+.timeline li{position:relative;padding:0 0 16px 26px}
+.timeline li::before{content:"";position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px var(--mint-soft)}
+.timeline li::after{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}
+.timeline li:last-child::after{display:none}
+.timeline b{text-transform:capitalize}
+.timeline small{display:block;color:var(--muted)}
+
+/* ---------- toast ---------- */
+#toasts{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}
+.toast{background:var(--ink);color:#fff;padding:13px 16px;border-radius:16px;box-shadow:var(--shadow-lg);display:flex;gap:10px;align-items:flex-start;font-size:14px;animation:drop .22s cubic-bezier(.2,.8,.2,1)}
+.toast.err{background:#2A0F12}
+.toast .t-ico{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex:none;background:var(--mint);color:#06281F;font-weight:800}
+.toast.err .t-ico{background:var(--coral);color:#fff}
+.toast small{display:block;opacity:.7;font-size:12px}
+
+.skeleton{background:linear-gradient(90deg,#eceff6 25%,#f6f7fb 37%,#eceff6 63%);background-size:400% 100%;animation:shimmer 1.2s ease infinite;border-radius:var(--radius);height:92px}
+
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes drop{from{transform:translateY(-12px);opacity:0}}
+@keyframes shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+
+@media (min-width:760px){
+  .fab{display:none!important}
+  .overlay{align-items:center}
+  .sheet{border-radius:28px;max-height:86vh}
+  .grab{display:none}
+  .sheet{padding-top:24px}
+}
+@media (max-width:759px){
+  .hero-row{grid-template-columns:1fr}
+  .hero .big{font-size:38px}
+  .me .meta{display:none}
+  .req{grid-template-columns:auto 1fr}
+  .req .right{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}
+  main{padding-bottom:120px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ SIGN-IN ============ -->
+<section id="signin" class="hidden" aria-label="Sign in">
+  <div class="signin-card">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M2 17c3-6 7-9 10-9s7 3 10 9" stroke="#19C39C" stroke-width="2.4" stroke-linecap="round"/><path d="M6 17v-3M12 17V9M18 17v-3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M2 19h20" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </span>
+      BridgeFund
+    </div>
+    <h1>Help reaches families<br>faster here.</h1>
+    <p class="lead">Rent, utilities and transport assistance, from request to payment.</p>
+    <div id="profiles"><div class="skeleton" style="height:64px"></div></div>
+    <p class="fine">Demo sign-in with synthetic test identities. Your role is checked by the server on every action.</p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M2 17c3-6 7-9 10-9s7 3 10 9" stroke="#19C39C" stroke-width="2.4" stroke-linecap="round"/><path d="M6 17v-3M12 17V9M18 17v-3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M2 19h20" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </span>
+        <div><div>BridgeFund</div><div class="np" id="np-name"></div></div>
+      </div>
+      <div class="me">
+        <div class="avatar" id="me-avatar"></div>
+        <div class="meta"><b id="me-name"></b><small id="me-role"></small></div>
+        <button class="btn-ghost" id="switch">Switch</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="greet"><span id="greet-time"></span><h2 id="greet-name"></h2></div>
+
+    <div class="hero-row">
+      <div class="hero">
+        <div class="label">Available to help families</div>
+        <div class="big num" id="hero-available"></div>
+        <div class="sub" id="hero-sub"></div>
+        <div class="bar" id="hero-bar"></div>
+        <div class="legend" id="hero-legend"></div>
+      </div>
+      <div class="quick" id="quick"></div>
+    </div>
+
+    <div class="section-h"><h3>Funds</h3><span id="funds-count"></span></div>
+    <div class="funds" id="funds"></div>
+
+    <div class="section-h"><h3>Requests</h3><span id="req-count"></span></div>
+    <div class="filters" id="filters" role="tablist"></div>
+    <div class="list" id="list"></div>
+  </main>
+
+  <button class="btn btn-mint fab hidden" id="fab">＋ New request</button>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const ESC = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
+const usd = new Intl.NumberFormat("en-US", {style:"currency", currency:"USD"});
+const money = (cents) => usd.format(cents / 100);
+const ROLE = {case_worker:"Case worker", program_manager:"Program manager", finance:"Finance"};
+const FUND_ICONS = ["🏠","💡","🚌","🛟","🧾"];
+const FUND_TINTS = ["#E3F8F1","#FFF4DE","#E8EEFF","#FDECEB","#F1EAFE"];
+const AV_COLORS = ["#0E6E6E","#3D6BFF","#E0861A","#7C4DFF","#D6455D","#12A37A","#2F4B7C"];
+
+const state = {me:null, nps:{}, staff:[], funds:[], participants:{}, requests:[], filter:"all"};
+
+function initials(name){ return name.split(/\s+/).map(p => p[0]).slice(0,2).join("").toUpperCase(); }
+function avColor(key){ let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV_COLORS[h % AV_COLORS.length]; }
+function avatar(name, key, cls = ""){ return `<div class="avatar ${cls}" style="background:${avColor(key)}">${esc(initials(name))}</div>`; }
+function ago(iso){
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s/60)}m ago`;
+  if (s < 86400) return `${Math.floor(s/3600)}h ago`;
+  return new Date(iso).toLocaleDateString(undefined, {day:"numeric", month:"short"});
+}
+function fundName(id){ return (state.funds.find(f => f.fund_id === id) || {}).name || id; }
+function personName(id){ return state.participants[id] || id; }
+
+async function api(path, body){
+  const opts = body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
+  const res = await fetch(path, {credentials:"same-origin", ...opts});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw (data.error || {code:"INTERNAL", message:"Something went wrong", details:{}});
+  return data;
+}
+
+const FRIENDLY = {
+  INSUFFICIENT_FUNDS: (e) => `Not enough left in this fund. Available ${usd.format(Number(e.details.available||0))}, requested ${usd.format(Number(e.details.requested||0))}.`,
+  INVALID_TRANSITION: (e) => `This request is already ${e.details.current_status || "handled"}. Refreshing…`,
+  FORBIDDEN: () => "Your role can't do that.",
+  NOT_FOUND: () => "We couldn't find that record.",
+  UNAUTHENTICATED: () => "Please sign in again.",
+  BUSY: () => "Busy right now; nothing changed. Try again.",
+};
+function toast(title, sub = "", isErr = false){
+  const el = document.createElement("div");
+  el.className = "toast" + (isErr ? " err" : "");
+  el.innerHTML = `<span class="t-ico">${isErr ? "!" : "✓"}</span><div><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</div>`;
+  $("#toasts").appendChild(el);
+  setTimeout(() => el.remove(), isErr ? 5200 : 3200);
+}
+function showError(e){
+  const msg = FRIENDLY[e.code] ? FRIENDLY[e.code](e) : (e.message || "Something went wrong");
+  toast(msg, e.code, true);
+  if (e.code === "UNAUTHENTICATED") showSignin();
+  if (e.code === "INVALID_TRANSITION") refresh();
+}
+
+/* ---------------- sign-in ---------------- */
+async function showSignin(){
+  $("#app").classList.add("hidden");
+  $("#fab").classList.add("hidden");
+  $("#signin").classList.remove("hidden");
+  const {staff} = await api("/api/fixtures");
+  state.staff = staff;
+  const groups = {};
+  staff.forEach(s => (groups[s.nonprofit_name] ||= []).push(s));
+  $("#profiles").innerHTML = Object.entries(groups).map(([np, list]) => `
+    <div class="np-label">${esc(np)}</div>
+    ${list.map(s => `
+      <button class="profile" data-id="${esc(s.id)}">
+        ${avatar(s.display_name, s.id)}
+        <span class="who"><b>${esc(s.display_name)}</b><span class="role ${esc(s.role)}">${esc(ROLE[s.role])}</span></span>
+        <span class="chev">›</span>
+      </button>`).join("")}`).join("");
+}
+$("#profiles").addEventListener("click", async (ev) => {
+  const btn = ev.target.closest(".profile"); if (!btn) return;
+  try { await api("/api/session", {staff_id: btn.dataset.id}); await enter(); }
+  catch (e) { showError(e); }
+});
+$("#switch").addEventListener("click", async () => { await api("/api/logout", {}); showSignin(); });
+
+/* ---------------- app ---------------- */
+async function enter(){
+  state.me = await api("/api/me");
+  if (!state.staff.length) state.staff = (await api("/api/fixtures")).staff;
+  state.staff.forEach(s => state.nps[s.nonprofit_id] = s.nonprofit_name);
+  const ps = await api("/api/participants");
+  state.participants = Object.fromEntries(ps.participants.map(p => [p.id, p.display_name]));
+  $("#signin").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+  const m = state.me;
+  $("#np-name").textContent = state.nps[m.nonprofit_id] || m.nonprofit_id;
+  $("#me-avatar").outerHTML = avatar(m.display_name, m.staff_id).replace('class="avatar ', 'id="me-avatar" class="avatar ');
+  $("#me-name").textContent = m.display_name;
+  $("#me-role").textContent = ROLE[m.role];
+  const h = new Date().getHours();
+  $("#greet-time").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  $("#greet-name").textContent = `${m.display_name.split(" ")[0]} 👋`;
+  $("#fab").classList.toggle("hidden", m.role !== "case_worker");
+  state.filter = m.role === "program_manager" ? "pending" : m.role === "finance" ? "approved" : "all";
+  await refresh();
+}
+
+async function refresh(){
+  try {
+    const [f, r] = await Promise.all([api("/api/funds"), api("/api/requests")]);
+    state.funds = f.funds; state.requests = r.requests;
+    renderHero(); renderQuick(); renderFunds(); renderRequests();
+  } catch (e) { showError(e); }
+}
+
+function renderHero(){
+  const t = state.funds.reduce((a, f) => ({alloc:a.alloc+f.allocation_cents, com:a.com+f.committed_cents, paid:a.paid+f.paid_cents, av:a.av+f.available_cents}), {alloc:0,com:0,paid:0,av:0});
+  const [whole, cents] = money(t.av).split(".");
+  $("#hero-available").innerHTML = `${esc(whole)}<span class="cents">.${esc(cents)}</span>`;
+  $("#hero-sub").textContent = `of ${money(t.alloc)} granted across ${state.funds.length} fund${state.funds.length === 1 ? "" : "s"}`;
+  const pct = (x) => t.alloc ? (x / t.alloc * 100) : 0;
+  $("#hero-bar").innerHTML = `<span style="width:${pct(t.paid)}%;background:#19C39C"></span><span style="width:${pct(t.com)}%;background:#F5C451"></span>`;
+  $("#hero-legend").innerHTML = [["Paid out","#19C39C",t.paid],["Reserved","#F5C451",t.com],["Available","rgba(255,255,255,.55)",t.av]]
+    .map(([l,c,v]) => `<div><i style="background:${c}"></i>${l}<b class="num">${money(v)}</b></div>`).join("");
+}
+
+function renderQuick(){
+  const role = state.me.role;
+  const count = (s) => state.requests.filter(r => r.status === s).length;
+  let html;
+  if (role === "case_worker") {
+    html = `<div><h3>Start a request</h3><p>Submit help for a participant. A program manager reviews it before any money is reserved.</p></div>
+            <button class="btn btn-primary" data-act="new">＋ New request</button>`;
+  } else if (role === "program_manager") {
+    html = `<div><p>Waiting for your review</p><div class="stat num">${count("pending")}</div></div>
+            <button class="btn btn-primary" data-act="filter" data-f="pending">Review pending</button>`;
+  } else {
+    html = `<div><p>Approved and ready to pay</p><div class="stat num">${count("approved")}</div></div>
+            <button class="btn btn-primary" data-act="filter" data-f="approved">Go to payouts</button>`;
+  }
+  $("#quick").innerHTML = html;
+}
+$("#quick").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.act === "new") openNew();
+  if (b.dataset.act === "filter") { state.filter = b.dataset.f; renderRequests(); $("#filters").scrollIntoView({behavior:"smooth", block:"center"}); }
+});
+
+function renderFunds(){
+  $("#funds-count").textContent = `${state.funds.length} active`;
+  $("#funds").innerHTML = state.funds.map((f, i) => {
+    const pct = (x) => f.allocation_cents ? x / f.allocation_cents * 100 : 0;
+    return `<div class="fund">
+      <div class="top"><div class="ico" style="background:${FUND_TINTS[i % FUND_TINTS.length]}">${FUND_ICONS[i % FUND_ICONS.length]}</div>
+        <div><div class="name">${esc(f.name)}</div><div class="of">of ${money(f.allocation_cents)}</div></div></div>
+      <div class="avail num">${money(f.available_cents)}<small>available</small></div>
+      <div class="minibar"><span style="width:${pct(f.paid_cents)}%;background:var(--mint)"></span><span style="width:${pct(f.committed_cents)}%;background:var(--amber)"></span></div>
+      <div class="split"><span>Paid <b class="num">${money(f.paid_cents)}</b></span><span>Reserved <b class="num">${money(f.committed_cents)}</b></span></div>
+    </div>`;
+  }).join("");
+}
+
+function actionsFor(r){
+  const role = state.me.role;
+  if (role === "program_manager" && r.status === "pending")
+    return `<button class="btn btn-danger btn-sm" data-act="reject">Reject</button><button class="btn btn-mint btn-sm" data-act="approve">Approve</button>`;
+  if (role === "finance" && r.status === "approved")
+    return `<button class="btn btn-mint btn-sm" data-act="pay">Mark as paid</button>`;
+  return "";
+}
+
+function renderRequests(){
+  const counts = {all: state.requests.length};
+  state.requests.forEach(r => counts[r.status] = (counts[r.status] || 0) + 1);
+  const tabs = [["all","All"],["pending","Pending"],["approved","Approved"],["paid","Paid"],["rejected","Rejected"]];
+  $("#filters").innerHTML = tabs.map(([k,l]) =>
+    `<button class="pill ${state.filter === k ? "on" : ""}" data-f="${k}" role="tab" aria-selected="${state.filter === k}">${l}<span class="n">${counts[k] || 0}</span></button>`).join("");
+  const rows = state.requests.filter(r => state.filter === "all" || r.status === state.filter);
+  $("#req-count").textContent = `${rows.length} shown`;
+  if (!rows.length) {
+    const msg = state.filter === "pending" ? "Nothing waiting for review. Nice work!" :
+                state.filter === "approved" ? "No approved requests waiting for payment." : "No requests here yet.";
+    $("#list").innerHTML = `<div class="empty"><div class="e-ico">🌱</div>${esc(msg)}</div>`;
+    return;
+  }
+  $("#list").innerHTML = rows.map(r => {
+    const name = personName(r.participant_id);
+    const acts = actionsFor(r);
+    return `<div class="req" data-id="${esc(r.id)}" tabindex="0">
+      ${avatar(name, r.participant_id)}
+      <div class="mid"><b>${esc(name)}</b><div class="purpose">${esc(r.purpose)}</div><div class="meta">${esc(fundName(r.fund_id))} · ${esc(ago(r.created_at))}</div></div>
+      <div class="right"><span class="amt num">${money(r.amount_cents)}</span><span class="badge ${esc(r.status)}">${esc(r.status)}</span></div>
+      ${acts ? `<div class="actions">${acts}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+$("#filters").addEventListener("click", (ev) => {
+  const p = ev.target.closest(".pill"); if (!p) return;
+  state.filter = p.dataset.f; renderRequests();
+});
+$("#list").addEventListener("click", (ev) => {
+  const card = ev.target.closest(".req"); if (!card) return;
+  const r = state.requests.find(x => x.id === card.dataset.id);
+  const act = ev.target.closest("[data-act]");
+  if (act) { ev.stopPropagation(); openDecision(r, act.dataset.act); }
+  else openDetail(r.id);
+});
+$("#list").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.classList.contains("req")) openDetail(ev.target.dataset.id); });
+$("#fab").addEventListener("click", () => openNew());
+
+/* ---------------- sheets ---------------- */
+function sheet(html){
+  const ov = document.createElement("div");
+  ov.className = "overlay";
+  ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
+  ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-close]")) ov.remove(); });
+  document.addEventListener("keydown", function k(e){ if (e.key === "Escape") { ov.remove(); document.removeEventListener("keydown", k); } });
+  document.body.appendChild(ov);
+  return ov;
+}
+
+function openNew(){
+  const key = crypto.randomUUID();  // one key per form: double-clicks and retries can't create duplicates
+  const ov = sheet(`
+    <h3>New assistance request</h3>
+    <p class="sub">Goes to a program manager for review.</p>
+    <form id="new-form" novalidate>
+      <div class="field"><label>Amount</label>
+        <div class="amount-in"><span>$</span><input name="amount" inputmode="decimal" placeholder="0.00" autocomplete="off" required></div>
+        <div class="chips">${[100,250,500,1000].map(v => `<button type="button" class="chip" data-v="${v}">${usd.format(v).replace(".00","")}</button>`).join("")}</div>
+      </div>
+      <div class="field"><label>Participant</label>
+        <select name="participant_id" required>${Object.entries(state.participants).map(([id,n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("")}</select></div>
+      <div class="field"><label>Fund</label>
+        <select name="fund_id" required>${state.funds.map(f => `<option value="${esc(f.fund_id)}">${esc(f.name)} · ${money(f.available_cents)} available</option>`).join("")}</select></div>
+      <div class="field"><label>Purpose</label>
+        <textarea name="purpose" maxlength="500" placeholder="e.g. December rent arrears, landlord notice attached" required></textarea></div>
+      <div class="hint">ℹ️ <span>Submitting doesn't reserve money. Funds are reserved only when the request is approved.</span></div>
+      <div class="row"><button type="button" class="btn btn-soft" data-close>Cancel</button><button class="btn btn-primary" type="submit">Submit request</button></div>
+    </form>`);
+  const form = ov.querySelector("form");
+  ov.querySelector(".chips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (c) form.amount.value = c.dataset.v + ".00"; });
+  form.amount.focus();
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector("[type=submit]"); btn.disabled = true; btn.textContent = "Submitting…";
+    try {
+      const res = await api("/api/requests", {
+        participant_id: form.participant_id.value, fund_id: form.fund_id.value,
+        amount: form.amount.value.trim(), purpose: form.purpose.value, idempotency_key: key,
+      });
+      ov.remove();
+      toast("Request submitted", `${money(res.request.amount_cents)} for ${personName(res.request.participant_id)} · pending review`);
+      state.filter = "all"; await refresh();
+    } catch (err) {
+      if (err.code === "VALIDATION_ERROR") toast(err.message, "Check the form", true); else showError(err);
+      btn.disabled = false; btn.textContent = "Submit request";
+    }
+  });
+}
+
+function openDecision(r, act){
+  const name = personName(r.participant_id);
+  const cfg = {
+    approve: {title:"Approve request", sub:`Reserves ${money(r.amount_cents)} from ${fundName(r.fund_id)}.`, field:"note", label:"Note (optional)", btn:"Approve & reserve", cls:"btn-mint", path:"approve", done:"Approved", doneSub:`${money(r.amount_cents)} reserved`},
+    reject: {title:"Reject request", sub:"Funding stays unchanged.", field:"reason", label:"Reason (optional)", btn:"Reject request", cls:"btn-danger", path:"reject", done:"Request rejected", doneSub:"No money was reserved"},
+    pay: {title:"Record payment", sub:`Moves ${money(r.amount_cents)} from reserved to paid. Simulated payment.`, field:"note", label:"Reference (optional)", btn:"Confirm payment", cls:"btn-mint", path:"pay", done:"Payment recorded", doneSub:`${money(r.amount_cents)} paid to ${name}`},
+  }[act];
+  const ov = sheet(`
+    <h3>${esc(cfg.title)}</h3><p class="sub">${esc(cfg.sub)}</p>
+    <div class="detail-amt num">${money(r.amount_cents)}</div>
+    <div class="kv"><dt>Participant</dt><dd>${esc(name)}</dd><dt>Purpose</dt><dd>${esc(r.purpose)}</dd><dt>Fund</dt><dd>${esc(fundName(r.fund_id))}</dd></div>
+    <div class="field"><label>${esc(cfg.label)}</label><textarea id="dec-text" maxlength="500"></textarea></div>
+    <div class="row"><button class="btn btn-soft" data-close>Cancel</button><button class="btn ${cfg.cls}" id="dec-go">${esc(cfg.btn)}</button></div>`);
+  ov.querySelector("#dec-go").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    const text = ov.querySelector("#dec-text").value.trim();
+    try {
+      await api(`/api/requests/${encodeURIComponent(r.id)}/${cfg.path}`, text ? {[cfg.field]: text} : {});
+      ov.remove(); toast(cfg.done, cfg.doneSub); await refresh();
+    } catch (err) { ov.remove(); showError(err); }
+  });
+}
+
+async function openDetail(id){
+  try {
+    const {request: r, history} = await api(`/api/requests/${encodeURIComponent(id)}`);
+    const name = personName(r.participant_id);
+    const staffName = (sid) => (state.staff.find(s => s.id === sid) || {}).display_name || sid;
+    const acts = actionsFor(r);
+    const ov = sheet(`
+      <div style="display:flex;align-items:center;gap:12px">${avatar(name, r.participant_id)}<div><h3>${esc(name)}</h3><span class="badge ${esc(r.status)}">${esc(r.status)}</span></div></div>
+      <div class="detail-amt num" style="margin-top:14px">${money(r.amount_cents)}</div>
+      <p style="color:var(--ink-2)">${esc(r.purpose)}</p>
+      <dl class="kv"><dt>Fund</dt><dd>${esc(fundName(r.fund_id))}</dd>
+        ${r.decision_note ? `<dt>${r.status === "rejected" ? "Reason" : "Approval note"}</dt><dd>${esc(r.decision_note)}</dd>` : ""}
+        ${r.payment_note ? `<dt>Payment ref</dt><dd>${esc(r.payment_note)}</dd>` : ""}
+        <dt>Request ID</dt><dd style="font-size:11px">${esc(r.id)}</dd></dl>
+      <h4 style="margin:6px 0 10px">Timeline</h4>
+      <ul class="timeline">${history.map(h => `<li><b>${esc(h.action)}</b> by ${esc(staffName(h.actor_id))}<small>${esc(new Date(h.at).toLocaleString())}</small></li>`).join("")}</ul>
+      ${acts ? `<div class="row" id="detail-acts">${acts.replaceAll("btn-sm","")}</div>` : `<div class="row"><button class="btn btn-soft" data-close>Close</button></div>`}`);
+    const box = ov.querySelector("#detail-acts");
+    if (box) box.addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (b) { ov.remove(); openDecision(r, b.dataset.act); } });
+  } catch (e) { showError(e); }
+}
+
+/* ---------------- boot ---------------- */
+(async () => {
+  try { await api("/api/me"); await enter(); }
+  catch { showSignin(); }
+})();
+</script>
+</body>
+</html>

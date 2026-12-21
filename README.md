@@ -4,7 +4,7 @@ Bonterra engineering take-home. A headless **MCP server** that lets nonprofit st
 approve/reject and pay emergency-assistance requests against grant funds, without overspending,
 without duplicate financial effects, and without crossing nonprofit boundaries.
 
-> Status: **planning**. The specification ([docs/SPEC.md](docs/SPEC.md)) is written and committed
+> Status: **planning**. The specification ([docs/SPEC.md](docs/SPEC.md), v1.1) is written and committed
 > *before* any implementation, as the brief requires. Later changes are logged in
 > [docs/CHANGELOG-SPEC.md](docs/CHANGELOG-SPEC.md).
 
@@ -81,7 +81,7 @@ python -m bridge_mcp.reset          # create/reset DB with seed data (separate f
 ```
 
 ```powershell
-$env:BRIDGE_STAFF_ID="cw-alice"; python -m bridge_mcp.server   # stdio server as a case worker
+$env:BRIDGE_STAFF_ID="stf-bridge-cw"; python -m bridge_mcp.server   # stdio server as a case worker
 ```
 
 ```powershell

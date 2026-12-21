@@ -104,7 +104,7 @@ Then open http://127.0.0.1:8765, pick a demo profile, and create → approve →
 
 | Desktop (program manager) | Mobile (finance) | Request timeline |
 |---|---|---|
-| ![Dashboard](docs/screenshots/dashboard-desktop.jpg) | ![Mobile](docs/screenshots/dashboard-mobile.jpg) | ![Timeline](docs/screenshots/request-timeline-mobile.jpg) |
+| ![Dashboard](docs/screenshots/verify/06b-approved-300-reserved.png) | ![Mobile](docs/screenshots/dashboard-mobile.jpg) | ![Timeline](docs/screenshots/request-timeline-mobile.jpg) |
 
 - **Identity:** a demo sign-in chooses one of the seeded fixture identities, stored in an `HttpOnly`,
   `SameSite=Strict` cookie and resolved to role + nonprofit **on the server for every request**, the same way
@@ -130,6 +130,20 @@ Step 1 resets the data, so the numbers below match exactly.
 | 3 | `python examples/demo_client.py` | 10 tools listed; ends with `Payment retry is refused: INVALID_TRANSITION` and final summary `"paid": "300.00"`, `"committed": "0.00"`, `"available": "9700.00"` | REQ-01–05, 07, 17 |
 | 4 | `python examples/check_identity.py` | `BRIDGE_STAFF_ID=None -> UNAUTHENTICATED` and `BRIDGE_STAFF_ID='stf-nobody' -> UNAUTHENTICATED` (a server log line on stderr above them is expected) | REQ-08 |
 
+<details open>
+<summary><b>Screenshots: steps 1–4</b> (real output, captured by <code>tools/capture_screenshots.py</code>)</summary>
+
+**Step 1 — reset**<br><img src="docs/screenshots/verify/01-reset.png" alt="Step 1: reset output" width="760">
+
+**Step 2 — tests**<br><img src="docs/screenshots/verify/02-tests.png" alt="Step 2: 100 passed" width="760">
+
+**Step 3 — demo** (middle steps shortened; full output in [docs/demo-output.txt](docs/demo-output.txt))<br><img src="docs/screenshots/verify/03-demo.png" alt="Step 3: demo output" width="760">
+
+**Step 4 — missing / unknown identity**<br><img src="docs/screenshots/verify/04-identity.png" alt="Step 4: UNAUTHENTICATED" width="760">
+
+</details>
+
+
 **Dashboard (optional extra)**: start it with `python -m bridge_mcp.webui`, open http://127.0.0.1:8765.
 These steps use the **Utility Assistance Grant ($500.00)**, which the demo in step 3 does not touch.
 
@@ -142,6 +156,45 @@ These steps use the **Utility Assistance Grant ($500.00)**, which the demo in st
 | 9 | Open that request (tap the card) | Timeline: Created by Casey → Approved by Morgan → Paid by Finley | REQ-05 |
 | 10 | **Switch** → **Parker Programs** (Harbor Aid) | Only "General Emergency Fund"; **no** Community Bridge requests | REQ-10 |
 | 11 | As any role, look for actions you shouldn't have | Case worker has no Approve/Pay buttons; finance has no Approve; manager has no Pay (the server also refuses them: `test_permissions.py`, `test_webui.py`) | REQ-09 |
+
+<details open>
+<summary><b>Screenshots: steps 5–11</b> (the real dashboard, captured by <code>tools/capture_screenshots.py</code>)</summary>
+
+**Step 5 — sign in as Casey Worker**<br><img src="docs/screenshots/verify/05a-sign-in.png" alt="Step 5: sign-in screen" width="760">
+
+**Step 5 — new request form ($300 on Utility Assistance Grant)**<br><img src="docs/screenshots/verify/05b-new-request-form.png" alt="Step 5: new request form" width="760">
+
+**Step 5 — two pending requests, nothing reserved yet (Utility still $500.00)**<br><img src="docs/screenshots/verify/05c-two-pending-no-money-reserved.png" alt="Step 5: two pending requests" width="760">
+
+**Step 6 — Morgan approves one**<br><img src="docs/screenshots/verify/06a-approve-dialog.png" alt="Step 6: approve dialog" width="760">
+
+**Step 6 — $300.00 reserved, $200.00 available**<br><img src="docs/screenshots/verify/06b-approved-300-reserved.png" alt="Step 6: approved" width="760">
+
+**Step 7 — second approval refused: not enough left; request stays pending**<br><img src="docs/screenshots/verify/07-insufficient-funds-refused.png" alt="Step 7: insufficient funds" width="760">
+
+**Step 8 — Finley pays: $300.00 paid, $0.00 reserved, still $200.00 available**<br><img src="docs/screenshots/verify/08-paid-available-unchanged.png" alt="Step 8: paid" width="760">
+
+**Step 9 — timeline: Created → Approved → Paid**<br><img src="docs/screenshots/verify/09-timeline.png" alt="Step 9: timeline" width="760">
+
+**Step 10 — Harbor Aid sees only its own fund and no Community Bridge requests**<br><img src="docs/screenshots/verify/10-harbor-aid-isolation.png" alt="Step 10: Harbor Aid isolation" width="760">
+
+**Step 11 — case worker view has no Approve/Pay buttons**<br><img src="docs/screenshots/verify/11-case-worker-no-approve-buttons.png" alt="Step 11: case worker actions" width="760">
+
+</details>
+
+To regenerate every screenshot from a fresh run (uses temporary databases; your data is untouched):
+
+```powershell
+pip install playwright==1.66.1
+```
+
+```powershell
+python tools/capture_screenshots.py
+```
+
+It drives the installed Microsoft Edge (`--browser chrome` for Chrome) and fails if any expected result is not on screen,
+so it doubles as an automated UI check. Playwright is a dev-only tool and is not in `requirements.lock`.
+
 
 If a result differs, run `python -m pytest -x -q` and look the failing test up in [docs/TRACEABILITY.md](docs/TRACEABILITY.md).
 

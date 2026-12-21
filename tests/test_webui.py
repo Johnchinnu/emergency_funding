@@ -103,3 +103,28 @@ def test_cross_nonprofit_hidden(web):
     assert other.call("POST", f"/api/requests/{created['request']['id']}/approve", {})[0] == 404
     _, funds = other.call("GET", "/api/funds")
     assert [f["fund_id"] for f in funds["funds"]] == ["fund-harbor-general"]
+
+
+def test_browser_entry_point_matches_http(db_path):
+    """The Pyodide build calls router.browser_call; same rules, identity only from the session it returned."""
+    from bridge_mcp.service import Service
+    from bridge_mcp.webui.router import browser_call
+
+    svc = Service(db_path)
+
+    def call(method, path, body=None, staff=""):
+        return json.loads(browser_call(svc, method, path, json.dumps(body) if body is not None else "", staff))
+
+    assert call("GET", "/api/funds")["status"] == 401
+    login = call("POST", "/api/session", {"staff_id": "stf-bridge-cw"})
+    assert login["status"] == 200 and login["session"] == "stf-bridge-cw"
+    created = call("POST", "/api/requests", {
+        "participant_id": "par-bridge-001", "fund_id": "fund-bridge-util", "amount": "300.00", "purpose": "Bill",
+    }, staff="stf-bridge-cw")
+    rid = created["payload"]["request"]["id"]
+    assert call("POST", f"/api/requests/{rid}/approve", {}, staff="stf-bridge-cw")["status"] == 403
+    ok = call("POST", f"/api/requests/{rid}/approve", {}, staff="stf-bridge-pm")
+    assert ok["status"] == 200 and ok["payload"]["fund"]["available"] == "200.00"
+    assert call("GET", "/api/requests?status=approved", staff="stf-bridge-pm")["payload"]["requests"][0]["id"] == rid
+    assert call("POST", "/api/logout", {})["session"] == ""
+    assert call("POST", "/api/requests", ["not", "an", "object"], staff="stf-bridge-cw")["status"] == 400

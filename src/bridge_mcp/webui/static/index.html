@@ -183,6 +183,12 @@ main{max-width:1120px;margin:0 auto;padding:20px 18px 120px}
 
 .skeleton{background:linear-gradient(90deg,#eceff6 25%,#f6f7fb 37%,#eceff6 63%);background-size:400% 100%;animation:shimmer 1.2s ease infinite;border-radius:var(--radius);height:92px}
 
+#booting{position:fixed;inset:0;z-index:90;background:var(--hero);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#booting .spin{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#19C39C;animation:spin 0.9s linear infinite}
+#booting small{opacity:.75;max-width:340px}
+.ribbon{background:#0B1F3A;color:#cfe9e2;font-size:12px;text-align:center;padding:7px 12px}
+.ribbon b{color:#19C39C}
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes fade{from{opacity:0}}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @keyframes drop{from{transform:translateY(-12px);opacity:0}}
@@ -226,6 +232,7 @@ main{max-width:1120px;margin:0 auto;padding:20px 18px 120px}
 
 <!-- ============ APP ============ -->
 <div id="app" class="hidden">
+  <div class="ribbon hidden" id="ribbon"><b>Live demo</b> · runs entirely in your browser with synthetic data · reload to reset</div>
   <header class="topbar">
     <div class="topbar-in">
       <div class="brand">
@@ -267,6 +274,12 @@ main{max-width:1120px;margin:0 auto;padding:20px 18px 120px}
   <button class="btn btn-mint fab hidden" id="fab">＋ New request</button>
 </div>
 
+<div id="booting" class="hidden" role="status" aria-live="polite">
+  <div class="spin"></div>
+  <b id="boot-msg">Starting the live demo…</b>
+  <small>Loading Python in your browser. Each visitor gets a private copy of the synthetic demo data; reloading resets it.</small>
+</div>
+
 <div id="toasts" aria-live="polite"></div>
 
 <script>
@@ -280,6 +293,44 @@ const ROLE = {case_worker:"Case worker", program_manager:"Program manager", fina
 const FUND_ICONS = ["🏠","💡","🚌","🛟","🧾"];
 const FUND_TINTS = ["#E3F8F1","#FFF4DE","#E8EEFF","#FDECEB","#F1EAFE"];
 const AV_COLORS = ["#0E6E6E","#3D6BFF","#E0861A","#7C4DFF","#D6455D","#12A37A","#2F4B7C"];
+
+/* ---------- in-browser mode (GitHub Pages): the same Python Service runs via Pyodide ---------- */
+const IN_BROWSER = document.querySelector('meta[name="bridge-mode"]')?.content === "browser";
+const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+let pyCall = null, browserStaff = "";
+
+async function bootBrowserPython(){
+  $("#booting").classList.remove("hidden");
+  const msg = (t) => $("#boot-msg").textContent = t;
+  await new Promise((ok, fail) => { const s = document.createElement("script"); s.src = PYODIDE_URL + "pyodide.js"; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+  msg("Loading Python…");
+  const py = await loadPyodide({indexURL: PYODIDE_URL});
+  msg("Loading libraries…");
+  await py.loadPackage(["pydantic", "sqlite3"], {messageCallback: () => {}, errorCallback: () => {}}).catch(() => py.loadPackage(["pydantic"]));
+  msg("Loading the BridgeFund service…");
+  const files = await (await fetch("py/manifest.json")).json();
+  for (const f of files) {
+    const dir = "/home/pyodide/py/" + f.split("/").slice(0, -1).join("/");
+    py.FS.mkdirTree(dir);
+    py.FS.writeFile("/home/pyodide/py/" + f, await (await fetch("py/" + f)).text());
+  }
+  py.runPython(`
+import sys
+sys.path.insert(0, "/home/pyodide/py")
+from pathlib import Path
+from bridge_mcp.reset import reset
+from bridge_mcp.service import Service
+from bridge_mcp.webui.router import browser_call
+_db = Path("/tmp/bridge.db")
+reset(_db)
+_svc = Service(_db)
+def call(method, path, body, staff):
+    return browser_call(_svc, method, path, body, staff)
+`);
+  pyCall = py.globals.get("call");
+  $("#booting").classList.add("hidden");
+  $("#ribbon").classList.remove("hidden");
+}
 
 const state = {me:null, nps:{}, staff:[], funds:[], participants:{}, requests:[], filter:"all"};
 
@@ -297,6 +348,12 @@ function fundName(id){ return (state.funds.find(f => f.fund_id === id) || {}).na
 function personName(id){ return state.participants[id] || id; }
 
 async function api(path, body){
+  if (IN_BROWSER) {
+    const out = JSON.parse(pyCall(body === undefined ? "GET" : "POST", path, body === undefined ? "" : JSON.stringify(body), browserStaff));
+    if (out.session !== null) browserStaff = out.session;
+    if (out.status !== 200) throw out.payload.error;
+    return out.payload;
+  }
   const opts = body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
   const res = await fetch(path, {credentials:"same-origin", ...opts});
   const data = await res.json().catch(() => ({}));
@@ -574,6 +631,11 @@ async function openDetail(id){
 
 /* ---------------- boot ---------------- */
 (async () => {
+  if (IN_BROWSER) {
+    try { await bootBrowserPython(); }
+    catch (e) { $("#boot-msg").textContent = "Couldn't start the demo. Check your connection and reload."; console.error(e); return; }
+    return showSignin();
+  }
   try { await api("/api/me"); await enter(); }
   catch { showSignin(); }
 })();
